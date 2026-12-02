@@ -99,4 +99,8 @@ struct MarkupTests {
                 "tag c", "key :value", #"string "v""#, "key @click", #"string "go""#, "key #default",
             ])
     }
+
+    @Test func endTagAtTheVeryEndClosesTheScript() {
+        #expect(coloredText("<script>let a</SCRIPT", as: .html) == ["tag script", "keyword let", "tag SCRIPT"])
+    }
 }

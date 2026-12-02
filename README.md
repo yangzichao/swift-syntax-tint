@@ -115,8 +115,8 @@ checks that some test fails:
 make mutation-test
 ```
 
-It took 67 minutes with two workers on an M4 Max and lists the changes no test caught in
-`.build/mutation-testing/report.md`. Pass `MUTATION_ARGS="--only CodeScanner"` to test one part, or
+On 0.2.0 it took 42 minutes with two workers on an M4 Max. Of 1,225 changes, 154 didn't compile, and the tests caught
+1,002 of the rest. It lists the changes no test caught in `.build/mutation-testing/report.md`. Pass `MUTATION_ARGS="--only CodeScanner"` to test one part, or
 `MUTATION_ARGS="--survivors-of .build/mutation-testing/report.json --report-name recheck"` to retry only those that
 survived.
 

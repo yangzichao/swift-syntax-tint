@@ -88,4 +88,8 @@ struct WordTests {
     @Test func shellOptionIsOneWord() {
         #expect(coloredText("helm upgrade --set x=1 --wait", as: .shell) == ["number 1"])
     }
+
+    @Test func deleteCharacterIsNotPartOfAWord() {
+        #expect(coloredText("\u{7F}let", as: .swift) == ["keyword let"])
+    }
 }

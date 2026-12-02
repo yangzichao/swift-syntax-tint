@@ -63,4 +63,8 @@ struct StringTests {
     @Test func prefixThatNeedsADelimiterDoesNotOpenAPlainString() {
         #expect(coloredText(#"b"\"" r"\" x"#, as: .rust) == [#"string b"\"""#, #"string r"\""#])
     }
+
+    @Test func rawStringRunsOnAcrossLines() {
+        #expect(coloredText("R\"(a\nb)\" x", as: .cPlusPlus) == ["string R\"(a\nb)\""])
+    }
 }

@@ -149,4 +149,11 @@ struct DeclarationTests {
                 "variable @c", "literal red", "type .a", "key color", "variable @c", "keyword @media", "literal screen",
             ])
     }
+
+    @Test func semicolonRightAfterACommentEndsTheDeclaration() {
+        #expect(
+            coloredText(".a { color: red/* c */;margin: 0 }", as: .css) == [
+                "type .a", "key color", "literal red", "comment /* c */", "key margin", "number 0",
+            ])
+    }
 }
