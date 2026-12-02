@@ -2,8 +2,8 @@ import Dispatch
 import Synchronization
 
 struct WorkerPool {
-    private static let shortestTestTimeoutSeconds = 15
-    private static let testTimeoutPerBaseline = 4
+    private static let testTimeoutPerBaseline = 1.5
+    private static let testTimeoutExtraSeconds = 5
 
     let workers: [MutantWorker]
     let originalSources: [String: [UInt8]]
@@ -11,7 +11,7 @@ struct WorkerPool {
     func outcomes(of mutants: [Mutant]) throws -> [MutantOutcome] {
         let baselines = try prepareWorkers()
         let testTimeouts = (workers.first?.testStages.indices ?? 0..<0).map { stage in
-            max(.seconds(Self.shortestTestTimeoutSeconds), (baselines.map { $0[stage] }.max() ?? .zero) * Self.testTimeoutPerBaseline)
+            (baselines.map { $0[stage] }.max() ?? .zero) * Self.testTimeoutPerBaseline + .seconds(Self.testTimeoutExtraSeconds)
         }
         for (stage, timeout) in zip(workers.first?.testStages ?? [], testTimeouts) {
             Progress.say("The \(stage.name) time out after \(timeout.formattedSeconds).")
@@ -45,7 +45,7 @@ struct WorkerPool {
             let status = try worker.status(of: mutant, originalSource: source, testTimeouts: testTimeouts)
             let finished = queue.record(MutantOutcome(mutant: mutant, status: status))
             Progress.say(
-                "[\(finished)/\(queue.mutants.count)] \(status.rawValue) \(mutant.file):\(mutant.line):\(mutant.column) "
+                "[\(finished)/\(queue.mutants.count)] \(status.rawValue) \(mutant.location) "
                     + "\(mutant.summary) (\((ContinuousClock.now - start).formattedSeconds))")
         }
     }

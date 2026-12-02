@@ -35,6 +35,7 @@ struct MutationTestOptions {
     private var chosenSlowSuites: [String] = []
 
     var outputDirectory: String { packageRoot + "/.build/mutation-testing" }
+    var unconfirmedFailureLogDirectory: String { outputDirectory + "/\(reportName)-unconfirmed-failures" }
     var testStages: [TestStage] {
         TestStage.stages(
             skipping: chosenSkippedSuites.isEmpty ? Self.defaultSkippedSuites : chosenSkippedSuites,

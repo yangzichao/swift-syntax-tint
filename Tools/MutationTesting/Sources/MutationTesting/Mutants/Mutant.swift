@@ -18,6 +18,8 @@ struct Mutant: Codable, Sendable {
     let replacement: String
     let operation: Operation
 
+    var location: String { "\(file):\(line):\(column)" }
+
     var summary: String {
         let shownOriginal = Self.shown(original)
         if operation == .removedStatement { return "\(operation.rawValue): `\(shownOriginal)`" }

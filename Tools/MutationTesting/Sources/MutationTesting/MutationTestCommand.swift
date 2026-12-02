@@ -10,14 +10,16 @@ enum MutationTestCommand {
         let sources = try SourceFiles(packageRoot: options.packageRoot)
         let mutants = try chosenMutants(from: sources, options: options)
         if options.listsMutantsOnly {
-            for mutant in mutants { Progress.say("\(mutant.file):\(mutant.line):\(mutant.column) \(mutant.summary)") }
+            for mutant in mutants { Progress.say("\(mutant.location) \(mutant.summary)") }
             Progress.say("\(mutants.count) mutants.")
             return
         }
         Progress.say("Testing \(mutants.count) mutants with \(options.workerCount) workers.")
+        try? FileManager.default.removeItem(atPath: options.unconfirmedFailureLogDirectory)
         let workers = (1...options.workerCount).map { number in
             MutantWorker(
-                packageRoot: options.packageRoot, root: options.outputDirectory + "/worker-\(number)", testStages: options.testStages)
+                packageRoot: options.packageRoot, root: options.outputDirectory + "/worker-\(number)", testStages: options.testStages,
+                unconfirmedFailureLogDirectory: options.unconfirmedFailureLogDirectory)
         }
         let outcomes = try WorkerPool(workers: workers, originalSources: sources.contents).outcomes(of: mutants)
         let report = MutationReport(outcomes: outcomes)

@@ -120,6 +120,11 @@ It took 67 minutes with two workers on an M4 Max and lists the changes no test c
 `MUTATION_ARGS="--survivors-of .build/mutation-testing/report.json --report-name recheck"` to retry only those that
 survived.
 
+A mutant counts as caught when a test fails, or when the tests run longer than 1.5 times their time on the unchanged
+library plus 5 seconds, as Stryker sets its timeout. The slow tests also check scanning time, which a busy machine can
+push past its limit, so when they fail they run once more and the second run decides. The first run's log is kept in
+`.build/mutation-testing/report-unconfirmed-failures`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
