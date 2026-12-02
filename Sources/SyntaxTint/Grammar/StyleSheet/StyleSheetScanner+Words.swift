@@ -15,7 +15,7 @@ extension StyleSheetScanner {
             scanPreludeWord(wordRange)
         } else if text[wordRange.lowerBound - 1] == .ampersand {
             emit(.type, wordRange)
-        } else if braceDepth > 0, isPropertyName(endingAt: wordRange.upperBound) {
+        } else if isPropertyName(endingAt: wordRange.upperBound) {
             emit(.key, wordRange)
             enterValueIfColonFollows()
         } else {
@@ -51,14 +51,24 @@ extension StyleSheetScanner {
     private func isPropertyName(endingAt end: Int) -> Bool {
         let colon = text.skippingSpacesAndTabs(from: end)
         guard text[colon] == .colon, text[colon + 1] != .colon else { return false }
+        let statementEnd = unitEndingStatement(after: colon)
+        guard statementEnd != .leftCurlyBracket else { return false }
+        return braceDepth > 0 || statementEnd == .semicolon || text[colon + 1].isWhitespace
+    }
+
+    private func unitEndingStatement(after colon: Int) -> UInt16? {
         let limit = min(colon + Self.longestDeclarationLookahead, text.end)
         var position = colon + 1
         while position < limit {
-            switch text[position] {
-            case .semicolon, .rightCurlyBracket:
-                return true
-            case .leftCurlyBracket where text[position - 1] != .numberSign:
-                return false
+            let unit = text[position]
+            switch unit {
+            case .semicolon, .leftCurlyBracket, .rightCurlyBracket:
+                return unit
+            case .numberSign where text.hasPrefix(Self.interpolationOpen, at: position):
+                position = text.endOfBrackets(
+                    from: position + Self.interpolationOpen.count, opening: .leftCurlyBracket, closing: .rightCurlyBracket,
+                    staysOnLine: true)
+                continue
             case .quotationMark, .apostrophe:
                 position = endOfString(openingAt: position)
                 continue
@@ -67,7 +77,7 @@ extension StyleSheetScanner {
             }
             position += 1
         }
-        return true
+        return nil
     }
 
     private static let longestDeclarationLookahead = 2_048

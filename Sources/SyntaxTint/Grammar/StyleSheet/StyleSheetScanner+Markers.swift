@@ -49,7 +49,7 @@ extension StyleSheetScanner {
         return true
     }
 
-    private static let interpolationOpen = "#{".utf16Units
+    static let interpolationOpen = "#{".utf16Units
 
     private mutating func scanClassSelector() -> Bool {
         guard !isInValue, startsWord(at: index + 1) else { return false }

@@ -50,6 +50,26 @@ struct DeclarationTests {
             ])
     }
 
+    @Test func declarationsWithoutABlockAroundThem() {
+        #expect(
+            coloredText("display: flex;\nmargin: 0 auto;", as: .css) == [
+                "key display", "literal flex", "key margin", "number 0", "literal auto",
+            ])
+        #expect(coloredText("display:flex;", as: .css) == ["key display", "literal flex"])
+        #expect(coloredText("color: red", as: .css) == ["key color", "literal red"])
+        #expect(coloredText("width:#{$w};", as: .scss) == ["key width", "variable #{$w}"])
+    }
+
+    @Test func insideABlockTheColonAloneMarksADeclaration() {
+        #expect(coloredText(".a{color:red}", as: .css) == ["type .a", "key color", "literal red"])
+    }
+
+    @Test func wordBeforeAColonWithoutABlockIsASelectorWhenNothingMarksADeclaration() {
+        #expect(coloredText("a:hover, b:focus", as: .css) == ["tag a", "keyword :hover", "tag b", "keyword :focus"])
+        #expect(coloredText("a:hover {}", as: .css) == ["tag a", "keyword :hover"])
+        #expect(coloredText("a: b {}", as: .css) == ["tag a", "tag b"])
+    }
+
     @Test func declarationAtTheEndOfAnUnclosedBlock() {
         #expect(coloredText(".a { color: red", as: .css) == ["type .a", "key color", "literal red"])
     }
