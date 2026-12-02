@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Groovy, from `.groovy` files, Gradle builds, and a `Jenkinsfile`.
     public static let groovy = SyntaxLanguage(
         id: "groovy", name: "Groovy", fileExtensions: ["groovy", "gradle", "gvy"], fileNames: ["Jenkinsfile"],
         codeBlockNames: ["groovy", "gradle"], interpreters: ["groovy"], grammar: .code(.groovy))

@@ -30,12 +30,15 @@ extension CodeScanner {
             pendingNameKind = role.namesNextWord
             return .keyword
         }
-        let next = text[wordRange.upperBound]
-        if let pendingNameKind, next != .period {
+        if let pendingNameKind, text[wordRange.upperBound] != .period {
             self.pendingNameKind = nil
             return pendingNameKind
         }
-        if let role { return role.kind }
+        return role?.kind ?? kind(ofUnlistedWord: wordRange)
+    }
+
+    private func kind(ofUnlistedWord wordRange: Range<Int>) -> SyntaxTokenKind? {
+        let next = text[wordRange.upperBound]
         let isCapitalized = text[wordRange.lowerBound].isUppercaseASCIILetter
         if grammar.capitalizedWords == .types, isCapitalized, next == .leftParenthesis { return .type }
         if grammar.wordsBeforeParenthesisAreFunctions, next == .leftParenthesis { return .function }
@@ -52,8 +55,12 @@ extension CodeScanner {
     /// `promise.catch` and `options.default` name members, while `...rest` still spreads.
     private func isKeywordPosition(_ wordRange: Range<Int>) -> Bool {
         if grammar.keywordsOnlyAtLineStart, !currentWordStartsLine { return false }
-        return text[wordRange.lowerBound - 1] != .period || text[wordRange.lowerBound - 2] == .period
+        let periods = Self.spreadOrRangePeriods
+        return text[wordRange.lowerBound - 1] != .period || text.hasPrefix(periods, at: wordRange.lowerBound - periods.count)
     }
+
+    private static let spreadOrRangePeriods = "..".utf16Units
+    private static let shortestUpperCaseConstant = 2
 
     private func isFollowedByAssignment(_ wordRange: Range<Int>) -> Bool {
         let equalsSign = text.skippingSpacesAndTabs(from: wordRange.upperBound)
@@ -61,7 +68,7 @@ extension CodeScanner {
     }
 
     private func isUpperCaseConstant(_ wordRange: Range<Int>) -> Bool {
-        guard wordRange.count >= 2, text[wordRange.lowerBound].isUppercaseASCIILetter else { return false }
+        guard wordRange.count >= Self.shortestUpperCaseConstant, text[wordRange.lowerBound].isUppercaseASCIILetter else { return false }
         return wordRange.allSatisfy { position in
             let unit = text[position]
             return unit.isUppercaseASCIILetter || unit.isASCIIDigit || unit == .underscore

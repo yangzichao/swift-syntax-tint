@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Ruby, from files such as `.rb` and `.gemspec`, and files such as `Gemfile`, `Podfile`, and `Fastfile`.
     public static let ruby = SyntaxLanguage(
         id: "ruby", name: "Ruby", fileExtensions: ["rb", "rake", "gemspec", "ru", "erb", "rbs", "podspec", "jbuilder"],
         fileNames: ["Gemfile", "Rakefile", "Podfile", "Fastfile", "Appfile", "Brewfile", "Vagrantfile", "Guardfile", "Dangerfile"],

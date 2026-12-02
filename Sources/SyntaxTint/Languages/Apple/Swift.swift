@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Swift, from `.swift` and `.swiftinterface` files.
     public static let swift = SyntaxLanguage(
         id: "swift", name: "Swift", fileExtensions: ["swift", "swiftinterface"], codeBlockNames: ["swift"],
         interpreters: ["swift"], grammar: .code(.swift))

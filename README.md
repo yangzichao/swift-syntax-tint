@@ -83,7 +83,15 @@ HTML colors the content of `<script>` and `<style>` with JavaScript and CSS, or 
 make verify
 ```
 
-This runs `swift format lint --strict`, builds and tests with warnings as errors in the Swift 6 language mode, and runs [Periphery](https://github.com/peripheryapp/periphery) to find unused code.
+`make verify` needs [SwiftLint](https://github.com/realm/SwiftLint) and [Periphery](https://github.com/peripheryapp/periphery). It runs, in order:
+
+- `swift format lint --strict`, then SwiftLint with every opt-in rule on, except those that fight `swift format`'s layout or the code's style.
+- SwiftLint's analyzer rules, such as `unused_import`, from a full compiler log.
+- A build and the tests with warnings as errors, strict memory safety, explicit `Sendable` on public types, and the upcoming Swift features turned on.
+- The tests again under Address, Undefined Behavior, and Thread Sanitizer.
+- DocC over the public API, with warnings as errors.
+- A check that the public API still works for code written against the latest tag.
+- Periphery, for unused code.
 
 ## License
 

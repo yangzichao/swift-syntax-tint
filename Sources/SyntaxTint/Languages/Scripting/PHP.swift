@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// PHP, from files such as `.php` and `.phtml`.
     public static let php = SyntaxLanguage(
         id: "php", name: "PHP", fileExtensions: ["php", "phtml", "php3", "php4", "php5", "phps"], codeBlockNames: ["php"],
         interpreters: ["php"], grammar: .code(.php))

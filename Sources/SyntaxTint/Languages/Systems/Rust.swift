@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Rust, from `.rs` files.
     public static let rust = SyntaxLanguage(
         id: "rust", name: "Rust", fileExtensions: ["rs"], codeBlockNames: ["rust", "rs"], grammar: .code(.rust))
 }

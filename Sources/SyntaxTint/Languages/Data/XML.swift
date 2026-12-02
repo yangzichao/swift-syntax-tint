@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// XML, from files such as `.xml`, `.plist`, `.svg`, `.storyboard`, and `.csproj`.
     public static let xml = SyntaxLanguage(
         id: "xml", name: "XML",
         fileExtensions: [

@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// C++, from files such as `.cpp`, `.cc`, and `.hpp`, and C++20 modules.
     public static let cPlusPlus = SyntaxLanguage(
         id: "cpp", name: "C++", fileExtensions: ["cpp", "cc", "cxx", "c++", "hpp", "hh", "hxx", "h++", "ipp", "tpp", "inl", "cppm", "ixx"],
         codeBlockNames: ["cpp", "c++", "cxx", "cc", "hpp"], grammar: .code(.cPlusPlus))

@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Makefiles, such as `Makefile`, `GNUmakefile`, and `.mk` files.
     public static let makefile = SyntaxLanguage(
         id: "makefile", name: "Makefile", fileExtensions: ["mk", "mak", "make"], fileNames: ["Makefile", "makefile", "GNUmakefile"],
         codeBlockNames: ["makefile", "make", "mk"], interpreters: ["make"], grammar: .code(.makefile))

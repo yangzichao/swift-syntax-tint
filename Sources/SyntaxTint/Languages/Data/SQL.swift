@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// SQL, from files such as `.sql`, `.psql`, and `.sqlite`.
     public static let sql = SyntaxLanguage(
         id: "sql", name: "SQL", fileExtensions: ["sql", "ddl", "dml", "psql", "pgsql", "mysql", "sqlite"],
         codeBlockNames: ["sql", "postgres", "postgresql", "psql", "pgsql", "mysql", "sqlite", "plsql", "tsql"],

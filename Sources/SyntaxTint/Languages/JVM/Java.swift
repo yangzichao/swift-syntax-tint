@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Java, from `.java` files.
     public static let java = SyntaxLanguage(
         id: "java", name: "Java", fileExtensions: ["java", "jav"], codeBlockNames: ["java"], grammar: .code(.java))
 }

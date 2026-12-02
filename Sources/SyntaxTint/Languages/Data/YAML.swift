@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// YAML, from `.yaml` and `.yml` files.
     public static let yaml = SyntaxLanguage(
         id: "yaml", name: "YAML", fileExtensions: ["yaml", "yml"], fileNames: [".clang-format", ".clang-tidy", ".gemrc"],
         codeBlockNames: ["yaml", "yml"], grammar: .code(.yaml))

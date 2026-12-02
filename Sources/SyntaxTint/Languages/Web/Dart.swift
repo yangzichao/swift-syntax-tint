@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Dart, from `.dart` files.
     public static let dart = SyntaxLanguage(
         id: "dart", name: "Dart", fileExtensions: ["dart"], codeBlockNames: ["dart"], interpreters: ["dart"],
         grammar: .code(.dart))

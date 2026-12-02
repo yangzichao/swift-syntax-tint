@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// TOML, from `.toml` files and lock files such as `Cargo.lock`.
     public static let toml = SyntaxLanguage(
         id: "toml", name: "TOML", fileExtensions: ["toml"], fileNames: ["Cargo.lock", "Pipfile", "poetry.lock", "uv.lock"],
         codeBlockNames: ["toml"], grammar: .code(.toml))

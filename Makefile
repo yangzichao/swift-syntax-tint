@@ -1,4 +1,16 @@
-.PHONY: format ignored-files-check lint build test dead-code-check verify
+.PHONY: format ignored-files-check lint analyze build test sanitizer-test docs-check api-check dead-code-check verify
+
+STRICT_FLAGS = \
+	-Xswiftc -warnings-as-errors \
+	-Xswiftc -strict-memory-safety \
+	-Xswiftc -require-explicit-sendable \
+	-Xswiftc -enable-upcoming-feature -Xswiftc NonisolatedNonsendingByDefault \
+	-Xswiftc -enable-upcoming-feature -Xswiftc InferIsolatedConformances \
+	-Xswiftc -enable-upcoming-feature -Xswiftc ImmutableWeakCaptures \
+	-Xswiftc -Xfrontend -Xswiftc -warn-long-function-bodies=500 \
+	-Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=500
+SLOW_SUITES = --skip ScanningSpeedTests
+SYMBOL_GRAPHS = $(CURDIR)/.build/symbol-graphs
 
 format:
 	swift format format --in-place --recursive --parallel Package.swift Sources Tests
@@ -9,15 +21,35 @@ ignored-files-check:
 
 lint:
 	swift format lint --strict --recursive --parallel Package.swift Sources Tests
+	swiftlint lint --strict --quiet
+
+analyze:
+	rm -rf .build/analyze
+	swift build --build-tests --build-system native --scratch-path .build/analyze -v > .build/analyze.log
+	swiftlint analyze --strict --quiet --compiler-log-path .build/analyze.log
 
 build:
-	swift build -Xswiftc -warnings-as-errors
+	swift build $(STRICT_FLAGS)
 
 test:
-	swift test -Xswiftc -warnings-as-errors
+	swift test $(STRICT_FLAGS)
+
+sanitizer-test:
+	swift test --scratch-path .build/address-sanitizer --sanitize=address --sanitize=undefined $(SLOW_SUITES)
+	swift test --scratch-path .build/thread-sanitizer --sanitize=thread $(SLOW_SUITES)
+
+docs-check:
+	rm -rf $(SYMBOL_GRAPHS) && mkdir -p $(SYMBOL_GRAPHS)
+	swift build --target SyntaxTint --scratch-path .build/docs \
+		-Xswiftc -emit-symbol-graph -Xswiftc -emit-symbol-graph-dir -Xswiftc $(SYMBOL_GRAPHS)
+	xcrun docc convert --additional-symbol-graph-dir $(SYMBOL_GRAPHS) --fallback-display-name SyntaxTint \
+		--fallback-bundle-identifier io.github.yangzichao.SyntaxTint --output-path .build/docs-archive --warnings-as-errors --analyze
+
+api-check:
+	swift package diagnose-api-breaking-changes "$$(git describe --tags --abbrev=0)" --products SyntaxTint
 
 dead-code-check:
 	swift build --build-tests --build-system native --scratch-path .build/periphery -Xswiftc -index-store-path -Xswiftc $(CURDIR)/.build/periphery/index
 	periphery scan --skip-build --index-store-path $(CURDIR)/.build/periphery/index --quiet
 
-verify: ignored-files-check lint build test dead-code-check
+verify: ignored-files-check lint analyze build test sanitizer-test docs-check api-check dead-code-check

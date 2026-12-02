@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// GraphQL, from files such as `.graphql` and `.gql`.
     public static let graphQL = SyntaxLanguage(
         id: "graphql", name: "GraphQL", fileExtensions: ["graphql", "graphqls", "gql"], codeBlockNames: ["graphql", "gql"],
         grammar: .code(.graphQL))

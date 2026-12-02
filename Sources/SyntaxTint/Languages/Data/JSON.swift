@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// JSON, from files such as `.json`, `.jsonc`, `.jsonl`, and `.ipynb`, and files such as `Package.resolved`.
     public static let json = SyntaxLanguage(
         id: "json", name: "JSON",
         fileExtensions: ["json", "jsonc", "json5", "jsonl", "ndjson", "geojson", "webmanifest", "har", "ipynb", "xcstrings"],

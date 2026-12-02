@@ -34,7 +34,7 @@ extension CodeScanner {
         return text.end
     }
 
-    private func canStartLineComment(_ start: LineCommentStart, after previous: UInt16) -> Bool {
+    private func canStartLineComment(_ start: LineCommentMarker.Start, after previous: UInt16) -> Bool {
         switch start {
         case .anywhere: true
         case .afterSpace: previous == .outsideText || previous.isWhitespace

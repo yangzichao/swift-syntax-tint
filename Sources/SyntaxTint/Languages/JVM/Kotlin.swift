@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Kotlin, from `.kt` files and `.kts` scripts.
     public static let kotlin = SyntaxLanguage(
         id: "kotlin", name: "Kotlin", fileExtensions: ["kt", "kts"], codeBlockNames: ["kotlin", "kt", "kts"],
         grammar: .code(.kotlin))

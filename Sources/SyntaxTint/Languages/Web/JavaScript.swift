@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// JavaScript, from files such as `.js`, `.jsx`, and `.mjs`, and Node scripts.
     public static let javaScript = SyntaxLanguage(
         id: "javascript", name: "JavaScript", fileExtensions: ["js", "jsx", "mjs", "cjs"],
         codeBlockNames: ["javascript", "js", "jsx", "mjs", "cjs", "node"], interpreters: ["node", "nodejs"],

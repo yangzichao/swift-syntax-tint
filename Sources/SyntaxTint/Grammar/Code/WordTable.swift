@@ -1,12 +1,12 @@
-struct WordRole: Equatable, Sendable {
-    let kind: SyntaxTokenKind
-    var namesNextWord: SyntaxTokenKind?
-}
-
 struct WordTable: Sendable {
+    struct Role: Equatable, Sendable {
+        let kind: SyntaxTokenKind
+        var namesNextWord: SyntaxTokenKind?
+    }
+
     private struct Entry: Sendable {
         let units: [UInt16]
-        let role: WordRole
+        let role: Role
     }
 
     private let entriesByHash: [UInt64: [Entry]]
@@ -17,31 +17,31 @@ struct WordTable: Sendable {
         literals: [String] = [],
         types: [String] = [], functions: [String] = [], variables: [String] = [], ignoresCase: Bool = false
     ) {
-        let groups: [([String], WordRole)] = [
-            (functionNamers, WordRole(kind: .keyword, namesNextWord: .function)),
-            (typeNamers, WordRole(kind: .keyword, namesNextWord: .type)),
-            (keywordPrefixes, WordRole(kind: .keyword, namesNextWord: .keyword)),
-            (keywords, WordRole(kind: .keyword)),
-            (literals, WordRole(kind: .literal)),
-            (types, WordRole(kind: .type)),
-            (functions, WordRole(kind: .function)),
-            (variables, WordRole(kind: .variable)),
+        let groups: [([String], Role)] = [
+            (functionNamers, Role(kind: .keyword, namesNextWord: .function)),
+            (typeNamers, Role(kind: .keyword, namesNextWord: .type)),
+            (keywordPrefixes, Role(kind: .keyword, namesNextWord: .keyword)),
+            (keywords, Role(kind: .keyword)),
+            (literals, Role(kind: .literal)),
+            (types, Role(kind: .type)),
+            (functions, Role(kind: .function)),
+            (variables, Role(kind: .variable)),
         ]
-        var entriesByHash: [UInt64: [Entry]] = [:]
+        var entries: [UInt64: [Entry]] = [:]
         var seenWords: Set<String> = []
         for (words, role) in groups {
             for word in words {
                 let key = ignoresCase ? word.lowercased() : word
                 guard seenWords.insert(key).inserted else { continue }
                 let units = key.utf16Units
-                entriesByHash[Self.hash(units[...], ignoresCase: ignoresCase), default: []].append(Entry(units: units, role: role))
+                entries[Self.hash(units[...], ignoresCase: ignoresCase), default: []].append(Entry(units: units, role: role))
             }
         }
-        self.entriesByHash = entriesByHash
+        entriesByHash = entries
         self.ignoresCase = ignoresCase
     }
 
-    func role(of text: SourceText, in range: Range<Int>) -> WordRole? {
+    func role(of text: SourceText, in range: Range<Int>) -> Role? {
         let word = text.units[range]
         guard let entries = entriesByHash[Self.hash(word, ignoresCase: ignoresCase)] else { return nil }
         return entries.first { entry in
@@ -52,10 +52,13 @@ struct WordTable: Sendable {
         }?.role
     }
 
+    private static let fnvOffsetBasis: UInt64 = 0xcbf2_9ce4_8422_2325
+    private static let fnvPrime: UInt64 = 0x0000_0100_0000_01b3
+
     private static func hash(_ units: ArraySlice<UInt16>, ignoresCase: Bool) -> UInt64 {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        var hash = fnvOffsetBasis
         for unit in units {
-            hash = (hash ^ UInt64(ignoresCase ? unit.asciiLowercased : unit)) &* 0x0000_0100_0000_01b3
+            hash = (hash ^ UInt64(ignoresCase ? unit.asciiLowercased : unit)) &* fnvPrime
         }
         return hash
     }

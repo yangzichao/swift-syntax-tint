@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Shell scripts, from files such as `.sh`, `.bash`, and `.zsh`, and shell startup files such as `.zshrc`.
     public static let shell = SyntaxLanguage(
         id: "shell", name: "Shell", fileExtensions: ["sh", "bash", "zsh", "ksh", "fish", "command", "tool"],
         fileNames: [

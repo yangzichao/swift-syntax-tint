@@ -9,8 +9,8 @@ struct SourceText {
         self.end = end ?? units.count
     }
 
-    func limited(to range: Range<Int>) -> SourceText {
-        SourceText(units: units, start: range.lowerBound, end: range.upperBound)
+    func limited(to range: Range<Int>) -> Self {
+        Self(units: units, start: range.lowerBound, end: range.upperBound)
     }
 
     subscript(index: Int) -> UInt16 {
@@ -55,8 +55,10 @@ struct SourceText {
     }
 
     func startOfNextLine(after lineBreak: Int) -> Int {
-        self[lineBreak] == .carriageReturn && self[lineBreak + 1] == .lineFeed ? lineBreak + 2 : lineBreak + 1
+        hasPrefix(Self.carriageReturnLineFeed, at: lineBreak) ? lineBreak + Self.carriageReturnLineFeed.count : lineBreak + 1
     }
+
+    private static let carriageReturnLineFeed = "\r\n".utf16Units
 
     func isAtStartOfLine(_ index: Int) -> Bool {
         index == start || self[index - 1].isLineBreak

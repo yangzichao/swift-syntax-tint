@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Go, from `.go` files.
     public static let go = SyntaxLanguage(
         id: "go", name: "Go", fileExtensions: ["go"], codeBlockNames: ["go", "golang"], grammar: .code(.go))
 }

@@ -2,6 +2,9 @@ import Foundation
 import SyntaxTint
 
 func coloredText(_ text: String, as language: SyntaxLanguage) -> [String] {
-    let nsText = text as NSString
-    return language.tokens(in: text).map { "\($0.kind.rawValue) \(nsText.substring(with: $0.range))" }
+    let units = Array(text.utf16)
+    return language.tokens(in: text).map { token in
+        let tokenUnits = units[token.range.location..<NSMaxRange(token.range)]
+        return "\(token.kind.rawValue) \(String(decoding: tokenUnits, as: UTF16.self))"
+    }
 }

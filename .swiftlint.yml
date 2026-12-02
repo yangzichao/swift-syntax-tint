@@ -1,0 +1,46 @@
+included:
+  - Package.swift
+  - Sources
+  - Tests
+analyzer_rules:
+  - all
+opt_in_rules:
+  - all
+disabled_rules:
+  - attributes
+  - conditional_returns_on_newline
+  - contrasted_opening_brace
+  - discouraged_default_parameter
+  - explicit_acl
+  - explicit_self
+  - explicit_top_level_acl
+  - explicit_type_interface
+  - extension_access_modifier
+  - file_name
+  - file_types_order
+  - function_default_parameter_at_end
+  - indentation_width
+  - multiline_arguments
+  - multiline_arguments_brackets
+  - multiline_call_arguments
+  - multiline_parameters
+  - no_grouping_extension
+  - opening_brace
+  - pattern_matching_keywords
+  - prefixed_toplevel_constant
+  - redundant_string_enum_value
+  - sorted_enum_cases
+  - switch_case_on_newline
+  - type_contents_order
+  - vertical_whitespace_between_cases
+line_length:
+  warning: 140
+  error: 140
+  ignores_comments: false
+trailing_comma:
+  mandatory_comma: true
+identifier_name:
+  excluded:
+    - c
+    - go
+    - id

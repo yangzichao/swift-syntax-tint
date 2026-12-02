@@ -1,8 +1,8 @@
 extension StyleSheetScanner {
     mutating func scanComment() -> Bool {
         if text.hasPrefix(Self.blockCommentOpen, at: index) {
-            let close = text.firstIndex(of: Self.blockCommentClose, from: index + 2)
-            emit(.comment, index..<(close.map { $0 + 2 } ?? text.end))
+            let close = text.firstIndex(of: Self.blockCommentClose, from: index + Self.blockCommentOpen.count)
+            emit(.comment, index..<(close.map { $0 + Self.blockCommentClose.count } ?? text.end))
             return true
         }
         guard grammar.allowsLineComments, text[index] == .slash, text[index + 1] == .slash else { return false }
@@ -30,7 +30,7 @@ extension StyleSheetScanner {
             let unit = text[position]
             if unit == quote { return position + 1 }
             if unit.isLineBreak { return position }
-            position += unit == .backslash ? 2 : 1
+            position += unit == .backslash ? UnitLength.escapeWithEscapedUnit : 1
         }
         return text.end
     }

@@ -13,7 +13,7 @@ struct TokenInvariantTests {
 
     @Test(arguments: SyntaxLanguage.all)
     func tokensAreOrderedNonEmptyInBoundsAndWholeCharacters(language: SyntaxLanguage) {
-        var generator = SeededGenerator(seed: UInt64(truncatingIfNeeded: language.id.utf8.reduce(5381) { $0 &* 33 &+ Int($1) }))
+        var generator = SeededGenerator(seed: UInt64(truncatingIfNeeded: language.id.utf8.reduce(5_381) { $0 &* 33 &+ Int($1) }))
         for _ in 0..<400 {
             let pieceCount = Int.random(in: 0...60, using: &generator)
             let text = (0..<pieceCount).map { _ in Self.pieces.randomElement(using: &generator) ?? "" }.joined()

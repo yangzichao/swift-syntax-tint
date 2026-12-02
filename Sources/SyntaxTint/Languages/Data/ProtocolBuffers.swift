@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Protocol Buffers, from `.proto` files.
     public static let protocolBuffers = SyntaxLanguage(
         id: "protobuf", name: "Protocol Buffers", fileExtensions: ["proto"], codeBlockNames: ["protobuf", "proto", "proto3"],
         grammar: .code(.protocolBuffers))

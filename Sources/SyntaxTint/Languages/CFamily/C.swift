@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// C, from `.c` files and `.h` headers.
     public static let c = SyntaxLanguage(
         id: "c", name: "C", fileExtensions: ["c", "h"], codeBlockNames: ["c", "h"], grammar: .code(.c))
 }

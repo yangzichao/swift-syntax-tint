@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Dockerfiles and Containerfiles, including names such as `Dockerfile.dev`.
     public static let dockerfile = SyntaxLanguage(
         id: "dockerfile", name: "Dockerfile", fileExtensions: ["dockerfile", "containerfile"],
         fileNames: ["Dockerfile", "Containerfile"], fileNamePrefixes: ["Dockerfile.", "Containerfile."],

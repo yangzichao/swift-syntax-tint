@@ -5,7 +5,7 @@ struct MarkupScanner {
     var index: Int
 
     static func tokens(in text: SourceText, grammar: MarkupGrammar) -> [SyntaxToken] {
-        var scanner = MarkupScanner(grammar: grammar, text: text)
+        var scanner = Self(grammar: grammar, text: text)
         scanner.scan()
         return scanner.tokens
     }
@@ -14,7 +14,7 @@ struct MarkupScanner {
         self.grammar = grammar
         self.text = text
         index = text.start
-        tokens.reserveCapacity((text.end - text.start) / 8)
+        tokens.reserveCapacity((text.end - text.start) / Self.typicalUnitsPerToken)
     }
 
     private mutating func scan() {
@@ -34,9 +34,10 @@ struct MarkupScanner {
             index = end
             return true
         }
-        guard text[index + 1] == .exclamationMark, text[index + 2].isASCIILetter else { return false }
-        let wordEnd = endOfName(from: index + 2)
-        tokens.append(.keyword, index + 2..<wordEnd)
+        let wordStart = index + Self.declarationOpen.count
+        guard text.hasPrefix(Self.declarationOpen, at: index), text[wordStart].isASCIILetter else { return false }
+        let wordEnd = endOfName(from: wordStart)
+        tokens.append(.keyword, wordStart..<wordEnd)
         index = wordEnd
         while index < text.end, text[index] != .greaterThanSign, text[index] != .lessThanSign {
             if text[index] == .quotationMark || text[index] == .apostrophe {
@@ -48,11 +49,25 @@ struct MarkupScanner {
         return true
     }
 
-    private static let delimitedSections: [(open: [UInt16], close: [UInt16], kind: SyntaxTokenKind)] = [
-        ("<!--".utf16Units, "-->".utf16Units, .comment),
-        ("<![CDATA[".utf16Units, "]]>".utf16Units, .string),
-        ("<?".utf16Units, "?>".utf16Units, .attribute),
+    private struct DelimitedSection {
+        let open: [UInt16]
+        let close: [UInt16]
+        let kind: SyntaxTokenKind
+
+        init(_ open: String, _ close: String, kind: SyntaxTokenKind) {
+            self.open = open.utf16Units
+            self.close = close.utf16Units
+            self.kind = kind
+        }
+    }
+
+    private static let delimitedSections = [
+        DelimitedSection("<!--", "-->", kind: .comment),
+        DelimitedSection("<![CDATA[", "]]>", kind: .string),
+        DelimitedSection("<?", "?>", kind: .attribute),
     ]
+    private static let declarationOpen = "<!".utf16Units
+    private static let typicalUnitsPerToken = 8
 
     private mutating func scanEntity() -> Bool {
         var end = index + 1

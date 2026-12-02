@@ -1,9 +1,8 @@
 extension MarkupScanner {
     mutating func scanTag() -> Bool {
-        let isEndTag = text[index + 1] == .slash
-        let nameStart = index + (isEndTag ? 2 : 1)
-        let first = text[nameStart]
-        guard first.isASCIILetter || first == .underscore || first >= 0x80 else { return false }
+        let isEndTag = text.hasPrefix(Self.endTagOpen, at: index)
+        let nameStart = index + (isEndTag ? Self.endTagOpen.count : 1)
+        guard text[nameStart].startsWord else { return false }
         let nameEnd = endOfName(from: nameStart)
         tokens.append(.tag, nameStart..<nameEnd)
         index = nameEnd
@@ -13,6 +12,9 @@ extension MarkupScanner {
         }
         return true
     }
+
+    private static let endTagOpen = "</".utf16Units
+    private static let selfClosingTagEnd = "/>".utf16Units
 
     private enum TagEnding {
         case open
@@ -29,8 +31,8 @@ extension MarkupScanner {
             } else if unit == .greaterThanSign {
                 index += 1
                 return (.open, language)
-            } else if unit == .slash, text[index + 1] == .greaterThanSign {
-                index += 2
+            } else if text.hasPrefix(Self.selfClosingTagEnd, at: index) {
+                index += Self.selfClosingTagEnd.count
                 return (.selfClosing, language)
             } else if unit == .lessThanSign {
                 return (.unclosed, language)

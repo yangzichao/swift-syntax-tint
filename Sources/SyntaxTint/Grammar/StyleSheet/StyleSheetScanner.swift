@@ -10,7 +10,7 @@ struct StyleSheetScanner {
     var preludeNamesFunction = false
 
     static func tokens(in text: SourceText, grammar: StyleSheetGrammar) -> [SyntaxToken] {
-        var scanner = StyleSheetScanner(grammar: grammar, text: text)
+        var scanner = Self(grammar: grammar, text: text)
         scanner.scan()
         return scanner.tokens
     }
@@ -19,8 +19,10 @@ struct StyleSheetScanner {
         self.grammar = grammar
         self.text = text
         index = text.start
-        tokens.reserveCapacity((text.end - text.start) / 6)
+        tokens.reserveCapacity((text.end - text.start) / Self.typicalUnitsPerToken)
     }
+
+    private static let typicalUnitsPerToken = 6
 
     private mutating func scan() {
         while index < text.end {

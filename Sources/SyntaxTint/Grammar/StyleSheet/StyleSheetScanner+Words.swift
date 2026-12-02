@@ -70,5 +70,5 @@ extension StyleSheetScanner {
         return true
     }
 
-    private static let longestDeclarationLookahead = 2048
+    private static let longestDeclarationLookahead = 2_048
 }

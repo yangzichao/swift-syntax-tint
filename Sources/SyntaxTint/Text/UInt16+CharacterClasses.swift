@@ -3,21 +3,29 @@ extension UInt16 {
         self = UInt16(scalar.value)
     }
 
-    var isASCIILetter: Bool { (0x41...0x5A).contains(self) || (0x61...0x7A).contains(self) }
-    var isUppercaseASCIILetter: Bool { (0x41...0x5A).contains(self) }
-    var isASCIIDigit: Bool { (0x30...0x39).contains(self) }
-    var isLineBreak: Bool { self == 0x0A || self == 0x0D }
-    var isSpaceOrTab: Bool { self == 0x20 || self == 0x09 }
-    var isWhitespace: Bool { isSpaceOrTab || isLineBreak || self == 0x0C }
-    var isHighSurrogate: Bool { (0xD800...0xDBFF).contains(self) }
-    var asciiLowercased: UInt16 { isUppercaseASCIILetter ? self + 0x20 : self }
+    var isASCIILetter: Bool { isUppercaseASCIILetter || (Self.lowercaseA...Self.lowercaseZ).contains(self) }
+    var isUppercaseASCIILetter: Bool { (Self.uppercaseA...Self.uppercaseZ).contains(self) }
+    var isASCIIDigit: Bool { (Self.digitZero...Self.digitNine).contains(self) }
+    var isLineBreak: Bool { self == .lineFeed || self == .carriageReturn }
+    var isSpaceOrTab: Bool { self == .space || self == .tab }
+    var isWhitespace: Bool { isSpaceOrTab || isLineBreak || self == .formFeed }
+    var isHighSurrogate: Bool { UTF16.isLeadSurrogate(self) }
+    var asciiLowercased: UInt16 { isUppercaseASCIILetter ? self - Self.uppercaseA + Self.lowercaseA : self }
 
     /// Both halves of a surrogate pair are above ASCII, so a word never ends inside a character.
-    var startsWord: Bool { isASCIILetter || self == .underscore || self >= 0x80 }
+    var startsWord: Bool { isASCIILetter || self == .underscore || self > Self.lastASCII }
     var continuesWord: Bool { startsWord || isASCIIDigit }
 
     static let outsideText: UInt16 = 0
     static let tab = UInt16(ascii: "\t")
+    static let formFeed = UInt16(ascii: "\u{0C}")
+    static let lastASCII = UInt16(ascii: "\u{7F}")
+    static let uppercaseA = UInt16(ascii: "A")
+    static let uppercaseZ = UInt16(ascii: "Z")
+    static let lowercaseA = UInt16(ascii: "a")
+    static let lowercaseZ = UInt16(ascii: "z")
+    static let digitZero = UInt16(ascii: "0")
+    static let digitNine = UInt16(ascii: "9")
     static let lineFeed = UInt16(ascii: "\n")
     static let carriageReturn = UInt16(ascii: "\r")
     static let space = UInt16(ascii: " ")

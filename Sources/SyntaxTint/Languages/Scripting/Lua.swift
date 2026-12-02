@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Lua, from `.lua` and Luau files.
     public static let lua = SyntaxLanguage(
         id: "lua", name: "Lua", fileExtensions: ["lua", "luau", "rockspec"], codeBlockNames: ["lua", "luau"],
         interpreters: ["lua", "luajit"], grammar: .code(.lua))

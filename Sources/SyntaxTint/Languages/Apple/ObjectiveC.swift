@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Objective-C, from `.m` and `.mm` files.
     public static let objectiveC = SyntaxLanguage(
         id: "objectivec", name: "Objective-C", fileExtensions: ["m", "mm"],
         codeBlockNames: ["objectivec", "objective-c", "objc", "obj-c", "objective-cpp", "objcpp"], grammar: .code(.objectiveC))

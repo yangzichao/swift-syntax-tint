@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Scala, from `.scala` files and sbt builds.
     public static let scala = SyntaxLanguage(
         id: "scala", name: "Scala", fileExtensions: ["scala", "sc", "sbt"], codeBlockNames: ["scala", "sbt"],
         grammar: .code(.scala))

@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Environment files, such as `.env`, `.env.local`, and `.envrc`.
     public static let dotEnv = SyntaxLanguage(
         id: "dotenv", name: "dotenv", fileExtensions: ["env"], fileNames: [".env", ".envrc"], fileNamePrefixes: [".env."],
         codeBlockNames: ["dotenv", "env"], grammar: .code(.dotEnv))

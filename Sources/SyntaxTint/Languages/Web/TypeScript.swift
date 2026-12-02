@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// TypeScript, from files such as `.ts` and `.tsx`, and Deno or Bun scripts.
     public static let typeScript = SyntaxLanguage(
         id: "typescript", name: "TypeScript", fileExtensions: ["ts", "tsx", "mts", "cts"],
         codeBlockNames: ["typescript", "ts", "tsx", "mts", "cts"], interpreters: ["deno", "bun", "ts-node", "tsx"],

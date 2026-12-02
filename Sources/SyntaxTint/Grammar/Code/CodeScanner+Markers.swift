@@ -33,8 +33,9 @@ extension CodeScanner {
                 emit(.variable, index..<endOfWord(from: wordStart))
                 return true
             case .special(let prefix, let units):
-                guard text[index] == prefix, units.contains(text[index + 1]) else { continue }
-                emit(.variable, index..<index + 2)
+                let specialUnit = index + 1
+                guard text[index] == prefix, units.contains(text[specialUnit]) else { continue }
+                emit(.variable, index..<specialUnit + 1)
                 return true
             }
         }

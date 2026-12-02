@@ -8,6 +8,6 @@ enum LanguageLookup {
             + SyntaxLanguage.all.map { language in [(language.id, language)] + language.fileExtensions.map { ($0, language) } })
 
     private static func firstClaims(_ claims: [[(String, SyntaxLanguage)]]) -> [String: SyntaxLanguage] {
-        Dictionary(claims.joined().map { ($0.0, $0.1) }, uniquingKeysWith: { first, _ in first })
+        Dictionary(claims.joined().map { ($0.0, $0.1) }) { first, _ in first }
     }
 }

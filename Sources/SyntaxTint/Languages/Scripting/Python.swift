@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// Python, from files such as `.py` and `.pyi`, and Bazel and Starlark builds.
     public static let python = SyntaxLanguage(
         id: "python", name: "Python", fileExtensions: ["py", "pyi", "pyw", "pyx", "gyp", "gypi", "bzl", "star"],
         fileNames: ["BUILD", "BUILD.bazel", "WORKSPACE", "SConstruct", "SConscript"],

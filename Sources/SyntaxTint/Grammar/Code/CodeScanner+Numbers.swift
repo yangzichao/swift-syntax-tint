@@ -12,12 +12,10 @@ extension CodeScanner {
         var end = endOfDigits(from: start)
         if text[end] == .period, text[end + 1].isASCIIDigit { end = endOfDigits(from: end + 1) }
         if text[end] == UInt16(ascii: "e") || text[end] == UInt16(ascii: "E") {
-            let sign = text[end + 1]
-            if sign.isASCIIDigit {
-                end = endOfDigits(from: end + 1)
-            } else if sign == .plusSign || sign == .hyphen, text[end + 2].isASCIIDigit {
-                end = endOfDigits(from: end + 2)
-            }
+            let exponentStart = end + 1
+            let hasExponentSign = text[exponentStart] == .plusSign || text[exponentStart] == .hyphen
+            let exponentDigitsStart = hasExponentSign ? exponentStart + 1 : exponentStart
+            if text[exponentDigitsStart].isASCIIDigit { end = endOfDigits(from: exponentDigitsStart) }
         }
         while continuesWord(text[end]) { end += 1 }
         if grammar.numbersAreWholeScalars, !Self.unitsAroundScalars.contains(previous) || !Self.unitsAroundScalars.contains(text[end]) {

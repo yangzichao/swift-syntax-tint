@@ -37,8 +37,9 @@ extension StyleSheetScanner {
     }
 
     private mutating func scanNumberSignWord() -> Bool {
-        if text[index + 1] == .leftCurlyBracket {
-            let end = text.endOfBrackets(from: index + 2, opening: .leftCurlyBracket, closing: .rightCurlyBracket, staysOnLine: true)
+        if text.hasPrefix(Self.interpolationOpen, at: index) {
+            let end = text.endOfBrackets(
+                from: index + Self.interpolationOpen.count, opening: .leftCurlyBracket, closing: .rightCurlyBracket, staysOnLine: true)
             emit(.variable, index..<end)
             return true
         }
@@ -47,6 +48,8 @@ extension StyleSheetScanner {
         emit(isInValue ? .number : .type, index..<endOfWord(from: index + 1))
         return true
     }
+
+    private static let interpolationOpen = "#{".utf16Units
 
     private mutating func scanClassSelector() -> Bool {
         guard !isInValue, startsWord(at: index + 1) else { return false }
@@ -63,7 +66,8 @@ extension StyleSheetScanner {
 
     private mutating func scanPseudoSelector() -> Bool {
         guard !isInValue, !isInAtRulePrelude else { return false }
-        let wordStart = text[index + 1] == .colon ? index + 2 : index + 1
+        var wordStart = index + 1
+        if text[wordStart] == .colon { wordStart += 1 }
         guard startsWord(at: wordStart) else { return false }
         emit(.keyword, index..<endOfWord(from: wordStart))
         return true

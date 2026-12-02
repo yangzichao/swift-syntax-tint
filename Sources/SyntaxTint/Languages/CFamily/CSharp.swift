@@ -1,4 +1,5 @@
 extension SyntaxLanguage {
+    /// C#, from `.cs` files and `.csx` scripts.
     public static let cSharp = SyntaxLanguage(
         id: "csharp", name: "C#", fileExtensions: ["cs", "csx"], codeBlockNames: ["csharp", "cs", "c#"], grammar: .code(.cSharp))
 }

@@ -9,7 +9,7 @@ struct CodeScanner {
     var pendingNameKind: SyntaxTokenKind?
 
     static func tokens(in text: SourceText, grammar: CodeGrammar) -> [SyntaxToken] {
-        var scanner = CodeScanner(grammar: grammar, text: text)
+        var scanner = Self(grammar: grammar, text: text)
         scanner.scan()
         return scanner.tokens
     }
@@ -21,7 +21,7 @@ struct CodeScanner {
             (first.open.count, first.opening.needsPrefix ? 1 : 0) > (second.open.count, second.opening.needsPrefix ? 1 : 0)
         }
         index = text.start
-        tokens.reserveCapacity((text.end - text.start) / 8)
+        tokens.reserveCapacity((text.end - text.start) / Self.typicalUnitsPerToken)
     }
 
     private mutating func scan() {
@@ -57,6 +57,7 @@ struct CodeScanner {
     }
 
     private static let shebang = "#!".utf16Units
+    private static let typicalUnitsPerToken = 8
 
     func continuesWord(_ unit: UInt16) -> Bool {
         unit.continuesWord || grammar.extraUnitsAfterWordStart.contains(unit) || grammar.extraUnitsAnywhereInWord.contains(unit)
