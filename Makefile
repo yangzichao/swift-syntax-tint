@@ -1,4 +1,5 @@
-.PHONY: format ignored-files-check lint analyze build test sanitizer-test docs-check api-check dead-code-check verify
+.PHONY: format ignored-files-check lint analyze build test sanitizer-test docs-check api-check dead-code-check verify \
+	properties fuzz
 
 STRICT_FLAGS = \
 	-Xswiftc -warnings-as-errors \
@@ -9,8 +10,11 @@ STRICT_FLAGS = \
 	-Xswiftc -enable-upcoming-feature -Xswiftc ImmutableWeakCaptures \
 	-Xswiftc -Xfrontend -Xswiftc -warn-long-function-bodies=500 \
 	-Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=500
-SLOW_SUITES = --skip ScanningSpeedTests
+SLOW_SUITES = --skip ScanningSpeedTests --skip RepeatedPieceGrowthTests
 SYMBOL_GRAPHS = $(CURDIR)/.build/symbol-graphs
+SEED ?= $(shell date +%s)
+PROPERTY_SCALE ?= 50
+FUZZ_SECONDS ?= 60
 
 format:
 	swift format format --in-place --recursive --parallel Package.swift Sources Tests
@@ -53,3 +57,10 @@ dead-code-check:
 	periphery scan --skip-build --index-store-path $(CURDIR)/.build/periphery/index --quiet
 
 verify: ignored-files-check lint analyze build test sanitizer-test docs-check api-check dead-code-check
+
+properties:
+	SYNTAX_TINT_SEED=$(SEED) SYNTAX_TINT_PROPERTY_SCALE=$(PROPERTY_SCALE) swift test --filter Properties
+
+fuzz:
+	SYNTAX_TINT_SEED=$(SEED) SYNTAX_TINT_FUZZ_SECONDS=$(FUZZ_SECONDS) swift test --scratch-path .build/address-sanitizer \
+		--sanitize=address --sanitize=undefined --filter 'MutationalFuzzTests|RepeatedPieceGrowthTests'

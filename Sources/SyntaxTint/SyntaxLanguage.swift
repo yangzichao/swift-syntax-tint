@@ -41,3 +41,8 @@ extension SyntaxLanguage: Hashable {
         hasher.combine(id)
     }
 }
+
+extension SyntaxLanguage: CustomStringConvertible {
+    /// The language's ``name``, such as `C++`.
+    public var description: String { name }
+}

@@ -93,6 +93,19 @@ make verify
 - A check that the public API still works for code written against the latest tag.
 - Periphery, for unused code.
 
+The tests include properties checked on random input, which shrinks to a smallest failing case: tokens are ordered,
+non-empty, and whole characters; `\r\n` line breaks color the same text as `\n`; comments, strings, and numbers built
+from each language's own delimiters keep their colors in any order; and a sample twice colors as the sample twice. A
+mutational fuzzer checks the same properties, plus scanning time against each language's sample. Both run briefly in
+`make test`; run them longer with:
+
+```sh
+make properties PROPERTY_SCALE=50
+make fuzz FUZZ_SECONDS=60
+```
+
+A failure prints its seed. Rerun it with `SEED=<seed>`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
