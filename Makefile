@@ -48,7 +48,7 @@ sanitizer-test:
 	swift test --scratch-path .build/thread-sanitizer --sanitize=thread $(SLOW_SUITES)
 
 docs-check:
-	rm -rf $(SYMBOL_GRAPHS) && mkdir -p $(SYMBOL_GRAPHS)
+	rm -rf .build/docs $(SYMBOL_GRAPHS) && mkdir -p $(SYMBOL_GRAPHS)
 	swift build --target SyntaxTint --scratch-path .build/docs \
 		-Xswiftc -emit-symbol-graph -Xswiftc -emit-symbol-graph-dir -Xswiftc $(SYMBOL_GRAPHS)
 	xcrun docc convert --additional-symbol-graph-dir $(SYMBOL_GRAPHS) --fallback-display-name SyntaxTint \
