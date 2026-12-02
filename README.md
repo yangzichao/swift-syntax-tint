@@ -13,7 +13,7 @@ It is a lexical highlighter: it reads tokens, not syntax trees. It doesn't know 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/yangzichao/swift-syntax-tint.git", from: "0.1.0"),
+    .package(url: "https://github.com/yangzichao/swift-syntax-tint.git", from: "0.1.1"),
 ],
 targets: [
     .target(name: "App", dependencies: [.product(name: "SyntaxTint", package: "swift-syntax-tint")]),
