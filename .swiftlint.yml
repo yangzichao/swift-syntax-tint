@@ -2,6 +2,8 @@ included:
   - Package.swift
   - Sources
   - Tests
+  - Tools/MutationTesting/Package.swift
+  - Tools/MutationTesting/Sources
 analyzer_rules:
   - all
 opt_in_rules:
@@ -29,6 +31,7 @@ disabled_rules:
   - pattern_matching_keywords
   - prefixed_toplevel_constant
   - redundant_string_enum_value
+  - required_deinit
   - sorted_enum_cases
   - switch_case_on_newline
   - type_contents_order

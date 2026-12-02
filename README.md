@@ -88,10 +88,12 @@ make verify
 - `swift format lint --strict`, then SwiftLint with every opt-in rule on, except those that fight `swift format`'s layout or the code's style.
 - SwiftLint's analyzer rules, such as `unused_import`, from a full compiler log.
 - A build and the tests with warnings as errors, strict memory safety, explicit `Sendable` on public types, and the upcoming Swift features turned on.
+  The scanning speed test runs alone afterwards, so the other tests running in parallel don't slow it down.
 - The tests again under Address, Undefined Behavior, and Thread Sanitizer.
 - DocC over the public API, with warnings as errors.
 - A check that the public API still works for code written against the latest tag.
 - Periphery, for unused code.
+- The same build, analyzer, and Periphery checks for the mutation testing tool in `Tools/MutationTesting`.
 
 The tests include properties checked on random input, which shrinks to a smallest failing case: tokens are ordered,
 non-empty, and whole characters; `\r\n` line breaks color the same text as `\n`; comments, strings, and numbers built
@@ -105,6 +107,18 @@ make fuzz FUZZ_SECONDS=60
 ```
 
 A failure prints its seed. Rerun it with `SEED=<seed>`.
+
+Mutation testing changes the library one place at a time, such as `<` to `<=`, a flipped `true`, or a removed call, and
+checks that some test fails:
+
+```sh
+make mutation-test
+```
+
+It took 67 minutes with two workers on an M4 Max and lists the changes no test caught in
+`.build/mutation-testing/report.md`. Pass `MUTATION_ARGS="--only CodeScanner"` to test one part, or
+`MUTATION_ARGS="--survivors-of .build/mutation-testing/report.json --report-name recheck"` to retry only those that
+survived.
 
 ## License
 
