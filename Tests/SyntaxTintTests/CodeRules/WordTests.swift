@@ -23,6 +23,12 @@ struct WordTests {
         #expect(coloredText("func (r *T) name()", as: .go) == ["keyword func", "function name"])
     }
 
+    @Test func numberStringOrMarkAfterANamingKeywordDropsThePendingName() {
+        #expect(coloredText("def 1 y", as: .ruby) == ["keyword def", "number 1"])
+        #expect(coloredText("def 'a' y", as: .ruby) == ["keyword def", "string 'a'"])
+        #expect(coloredText("def $x y", as: .ruby) == ["keyword def", "variable $x"])
+    }
+
     @Test func wordBeforeAParenthesisIsAFunction() {
         #expect(coloredText("print(x)", as: .python) == ["function print"])
     }
@@ -33,12 +39,13 @@ struct WordTests {
     }
 
     @Test func upperCaseWordIsALiteralWhereConstantsAreUpperCase() {
-        #expect(coloredText("int n = MAX_SIZE + T;", as: .c) == ["type int", "literal MAX_SIZE"])
+        #expect(coloredText("int n = MAX_SIZE + T + PI;", as: .c) == ["type int", "literal MAX_SIZE", "literal PI"])
     }
 
     @Test func keywordAfterAPeriodNamesAMember() {
         #expect(coloredText("promise.catch(e); options.default", as: .javaScript) == ["function catch"])
         #expect(coloredText("export default f(...args)", as: .javaScript) == ["keyword export", "keyword default", "function f"])
+        #expect(coloredText("[...new Set(a)]", as: .javaScript) == ["keyword new", "type Set"])
     }
 
     @Test func rustMacroIsAFunctionButInequalityIsNot() {
@@ -56,8 +63,17 @@ struct WordTests {
         #expect(coloredText("FROM alpine AS build\nrun echo from", as: .dockerfile) == ["keyword FROM", "keyword run"])
     }
 
+    @Test func shellCallInsideBuildFilesIsNotAFunction() {
+        #expect(coloredText("RUN main() { :; }", as: .dockerfile) == ["keyword RUN"])
+        #expect(coloredText("\tmain() { :; }", as: .makefile).isEmpty)
+    }
+
     @Test func dockerfileInstructionAfterOnbuildIsAKeyword() {
         #expect(coloredText("ONBUILD RUN make", as: .dockerfile) == ["keyword ONBUILD", "keyword RUN"])
+    }
+
+    @Test func wordsMatchCaseOutsideCaseInsensitiveLanguages() {
+        #expect(coloredText("t = true; n = None", as: .python) == ["literal None"])
     }
 
     @Test func sqlKeywordsIgnoreCase() {

@@ -16,6 +16,25 @@ struct MarkupTests {
             ])
     }
 
+    @Test func declarationTakesItsQuotedValues() {
+        #expect(coloredText(#"<!ENTITY a "<b>"><p>"#, as: .html) == ["keyword ENTITY", #"string "<b>""#, "tag p"])
+    }
+
+    @Test func textRightAfterACommentOrDeclarationIsNotATag() {
+        #expect(coloredText("<!-- c -->text", as: .html) == ["comment <!-- c -->"])
+        #expect(coloredText("<!DOCTYPE html>text", as: .html) == ["keyword DOCTYPE"])
+    }
+
+    @Test func entityNeedsANameAndLeavesTheNextTag() {
+        #expect(coloredText("&; &#; &amp;<b>", as: .html) == ["literal &amp;", "tag b"])
+    }
+
+    @Test func entityNameHasALengthLimit() {
+        let longest = "&" + String(repeating: "a", count: 31) + ";"
+        let tooLong = "&" + String(repeating: "a", count: 32) + ";"
+        #expect(coloredText(longest + " " + tooLong, as: .html) == ["literal " + longest])
+    }
+
     @Test func lessThanSignInTextIsNotATag() {
         #expect(coloredText("a < b && c <= d", as: .html).isEmpty)
     }
@@ -39,6 +58,11 @@ struct MarkupTests {
             coloredText("<style>a { color: red }</STYLE>", as: .html) == ["tag style", "tag a", "key color", "literal red", "tag STYLE"])
     }
 
+    @Test func styleContentStartsRightAfterTheTag() {
+        #expect(
+            coloredText(#"<style lang="scss">// c"#, as: .html) == ["tag style", "key lang", #"string "scss""#, "comment // c"])
+    }
+
     @Test func xmlInstructionsCharacterDataAndNoEmbedding() {
         #expect(
             coloredText(#"<?xml version="1.0"?><plist><![CDATA[x]]></plist><script>let</script>"#, as: .xml) == [
@@ -46,12 +70,27 @@ struct MarkupTests {
             ])
     }
 
+    @Test func tagNamesTakeHyphensColonsAndPeriods() {
+        #expect(
+            coloredText("<my-tag></my-tag><svg:rect/><Menu.Item/>", as: .html) == [
+                "tag my-tag", "tag my-tag", "tag svg:rect", "tag Menu.Item",
+            ])
+    }
+
     @Test func selfClosingTags() {
-        #expect(coloredText("<br/><img src=a.png />", as: .html) == ["tag br", "tag img", "key src", "string a.png"])
+        #expect(coloredText("<br/><img src=a.png /><i/>", as: .html) == ["tag br", "tag img", "key src", "string a.png", "tag i"])
     }
 
     @Test func unclosedTagEndsAtTheNextTag() {
         #expect(coloredText("<a href=\"x\"\n<b>", as: .html) == ["tag a", "key href", #"string "x""#, "tag b"])
+    }
+
+    @Test func spacesAroundTheEqualsSign() {
+        #expect(coloredText("<a b = \"x\" c =\ny>", as: .html) == ["tag a", "key b", "string \"x\"", "key c", "string y"])
+    }
+
+    @Test func openingQuoteAtTheEndIsAnEmptyValue() {
+        #expect(coloredText("<a b=\"", as: .html) == ["tag a", "key b", "string \""])
     }
 
     @Test func vueDirectivesAreAttributeNames() {

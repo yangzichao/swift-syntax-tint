@@ -4,8 +4,8 @@ import Testing
 struct NumberTests {
     @Test func numbersTakeTheirBaseFractionExponentAndSuffix() {
         #expect(
-            coloredText("0xFF 1_000 2.5e-3 1E10 10u 3.0f .5", as: .c) == [
-                "number 0xFF", "number 1_000", "number 2.5e-3", "number 1E10", "number 10u", "number 3.0f", "number .5",
+            coloredText("0xFF 1_000 2.5e-3 1E10 6e+5 10u 3.0f .5", as: .c) == [
+                "number 0xFF", "number 1_000", "number 2.5e-3", "number 1E10", "number 6e+5", "number 10u", "number 3.0f", "number .5",
             ])
     }
 

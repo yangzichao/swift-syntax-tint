@@ -44,19 +44,13 @@ extension CodeScanner {
 
     private mutating func scanKeyBeforeColon() -> Bool {
         var keyStart = index
-        var passedListMarker = false
         while text[keyStart] == .hyphen, text[keyStart + 1].isWhitespace {
             keyStart = text.skippingSpacesAndTabs(from: keyStart + 1)
-            passedListMarker = true
         }
-        if let keyEnd = endOfPlainKey(from: keyStart) {
-            tokens.append(.key, text.trimmingTrailingSpacesAndTabs(keyStart..<keyEnd))
-            index = keyEnd
-            scanBlockScalar(afterColon: keyEnd, keyColumn: keyStart - text.startOfLine(containing: keyStart))
-            return true
-        }
-        guard passedListMarker else { return false }
-        index = keyStart
+        guard let keyEnd = endOfPlainKey(from: keyStart) else { return false }
+        tokens.append(.key, text.trimmingTrailingSpacesAndTabs(keyStart..<keyEnd))
+        index = keyEnd
+        scanBlockScalar(afterColon: keyEnd, keyColumn: keyStart - text.startOfLine(containing: keyStart))
         return true
     }
 

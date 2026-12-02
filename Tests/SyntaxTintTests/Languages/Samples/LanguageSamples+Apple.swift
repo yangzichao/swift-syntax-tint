@@ -32,6 +32,7 @@ extension LanguageSample {
             language: .objectiveC,
             source: """
                 #import <Foundation/Foundation.h>
+                #define MAX_LEN 8
                 @interface Card : NSObject
                 @property (nonatomic, copy) NSString *title;
                 - (void)show { NSLog(@"%@", self.title); return YES; }
@@ -40,6 +41,9 @@ extension LanguageSample {
             expected: [
                 "attribute #import",
                 "string <Foundation/Foundation.h>",
+                "attribute #define",
+                "literal MAX_LEN",
+                "number 8",
                 "keyword @interface",
                 "type Card",
                 "type NSObject",

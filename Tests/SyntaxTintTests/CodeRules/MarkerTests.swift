@@ -15,12 +15,47 @@ struct MarkerTests {
             ])
     }
 
+    @Test func pythonDecoratorLeavesAPeriodWithoutANameAfterIt() {
+        #expect(coloredText("@cache.\ndef f(): pass", as: .python) == ["attribute @cache", "keyword def", "function f", "keyword pass"])
+    }
+
+    @Test func swiftAttributeLeavesTheMemberAfterIt() {
+        #expect(
+            coloredText("let name = #function.dropLast(2)", as: .swift) == [
+                "keyword let", "attribute #function", "function dropLast", "number 2",
+            ])
+    }
+
     @Test func markRightAfterAWordIsNotAnAttribute() {
         #expect(coloredText("x = a@b @ c", as: .python).isEmpty)
     }
 
     @Test func rustAttributeRunsToItsClosingBracket() {
         #expect(coloredText("#[cfg(all(a, b))] fn f()", as: .rust) == ["attribute #[cfg(all(a, b))]", "keyword fn", "function f"])
+        #expect(
+            coloredText("#[derive(\n    Debug,\n)]\nstruct A;", as: .rust) == [
+                "attribute #[derive(\n    Debug,\n)]", "keyword struct", "type A",
+            ])
+    }
+
+    @Test func attributeRightAfterAnotherIsItsOwn() {
+        #expect(coloredText("#[inline]#[must_use]", as: .rust) == ["attribute #[inline]", "attribute #[must_use]"])
+    }
+
+    @Test func rubySymbolRightBeforeACommentLeavesIt() {
+        #expect(coloredText("x = :ok#done", as: .ruby) == ["literal :ok", "comment #done"])
+    }
+
+    @Test func markRightAfterAWordIsNotAVariable() {
+        #expect(coloredText("f: a*b&c", as: .yaml) == ["key f"])
+    }
+
+    @Test func variablesAtTheLineEndLeaveTheNextKey() {
+        #expect(coloredText("A=${B}\nC=$D\nE=1", as: .dotEnv) == ["key A", "variable ${B}", "key C", "variable $D", "key E", "number 1"])
+    }
+
+    @Test func tagAtTheLineEndLeavesTheNextKey() {
+        #expect(coloredText("a: !!str\nb: 1", as: .yaml) == ["key a", "attribute !!str", "key b", "number 1"])
     }
 
     @Test func shellVariables() {

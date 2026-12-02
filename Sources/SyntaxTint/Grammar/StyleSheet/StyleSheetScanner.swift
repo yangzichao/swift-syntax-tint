@@ -59,7 +59,6 @@ struct StyleSheetScanner {
     private mutating func leaveStatement() {
         isInValue = false
         isInAtRulePrelude = false
-        preludeNamesFunction = false
     }
 
     mutating func emit(_ kind: SyntaxTokenKind, _ range: Range<Int>) {

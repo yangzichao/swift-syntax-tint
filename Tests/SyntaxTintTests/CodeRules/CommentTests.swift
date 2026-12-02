@@ -14,6 +14,10 @@ struct CommentTests {
         #expect(coloredText("/* a /* b */ c */", as: .c) == ["comment /* a /* b */"])
     }
 
+    @Test func blockCommentRightAfterAnotherIsItsOwnComment() {
+        #expect(coloredText("/* a *//* b */", as: .c) == ["comment /* a */", "comment /* b */"])
+    }
+
     @Test func unclosedBlockCommentRunsToTheEnd() {
         #expect(coloredText("a /* b\nc", as: .c) == ["comment /* b\nc"])
     }

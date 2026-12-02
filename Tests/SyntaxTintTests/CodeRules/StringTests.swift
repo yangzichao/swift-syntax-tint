@@ -22,6 +22,11 @@ struct StringTests {
 
     @Test func stringPrefixIsPartOfTheString() {
         #expect(coloredText(#"f"hi" rb'x' F"y" print"z""#, as: .python) == [#"string f"hi""#, "string rb'x'", #"string F"y""#])
+        #expect(coloredText(#"raw"a\b""#, as: .scala) == [#"string raw"a\b""#])
+    }
+
+    @Test func prefixedStringRightBeforeACommentLeavesIt() {
+        #expect(coloredText(##"x = f"a"# c"##, as: .python) == [#"string f"a""#, "comment # c"])
     }
 
     @Test func quoteRightAfterAWordOpensNoString() {
@@ -43,11 +48,16 @@ struct StringTests {
         #expect(coloredText(#"R"(a "q" \ b)" x"#, as: .cPlusPlus) == [#"string R"(a "q" \ b)""#])
         #expect(coloredText(##"r#"a "b" \ c"# x"##, as: .rust) == [##"string r#"a "b" \ c"#"##])
         #expect(coloredText(##"#"a \ "b""# x"##, as: .swift) == [##"string #"a \ "b""#"##])
+        #expect(coloredText("#\"\"\"\na \\ \"\n\"\"\"#", as: .swift) == ["string #\"\"\"\na \\ \"\n\"\"\"#"])
         #expect(coloredText(#"echo 'a\' b"#, as: .shell) == [#"string 'a\'"#])
     }
 
     @Test func quotedStringBeforeAColonIsAKey() {
         #expect(coloredText(#"{"name": "x", "n" : 1}"#, as: .json) == [#"key "name""#, #"string "x""#, #"key "n""#, "number 1"])
+    }
+
+    @Test func rawDelimiterWithoutItsPrefixStaysAPlainString() {
+        #expect(coloredText(#"x = "a\"b""#, as: .rust) == [#"string "a\"b""#])
     }
 
     @Test func prefixThatNeedsADelimiterDoesNotOpenAPlainString() {
