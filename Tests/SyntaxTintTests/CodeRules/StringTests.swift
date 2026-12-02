@@ -10,6 +10,12 @@ struct StringTests {
         #expect(coloredText("let s = \"abc\nlet t = 1", as: .swift) == ["keyword let", "string \"abc", "keyword let", "number 1"])
     }
 
+    @Test(arguments: ["\n", "\r\n"])
+    func backslashAtTheLineEndContinuesTheString(lineBreak: String) {
+        let source = "s = \"a\\\(lineBreak)b\"; t = 1"
+        #expect(coloredText(source, as: .javaScript) == ["string \"a\\\(lineBreak)b\"", "number 1"])
+    }
+
     @Test func tripleQuotedStringSpansLines() {
         #expect(coloredText("x = \"\"\"a\nb\"\"\"", as: .python) == ["string \"\"\"a\nb\"\"\""])
     }

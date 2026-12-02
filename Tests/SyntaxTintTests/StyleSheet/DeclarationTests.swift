@@ -20,6 +20,12 @@ struct DeclarationTests {
             ])
     }
 
+    @Test(arguments: ["\n", "\r\n"])
+    func backslashAtTheLineEndContinuesTheString(lineBreak: String) {
+        let source = "a::after { content: \"x\\\(lineBreak)y\"; }"
+        #expect(coloredText(source, as: .css).contains("string \"x\\\(lineBreak)y\""))
+    }
+
     @Test func quotedValueWithABraceStaysAProperty() {
         #expect(coloredText(#"a { content: "{"; }"#, as: .css) == ["tag a", "key content", #"string "{""#])
     }

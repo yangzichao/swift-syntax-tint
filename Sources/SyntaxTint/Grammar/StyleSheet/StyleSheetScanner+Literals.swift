@@ -30,7 +30,7 @@ extension StyleSheetScanner {
             let unit = text[position]
             if unit == quote { return position + 1 }
             if unit.isLineBreak { return position }
-            position += unit == .backslash ? UnitLength.escapeWithEscapedUnit : 1
+            position = unit == .backslash ? text.endOfEscape(startingAt: position) : position + 1
         }
         return text.end
     }

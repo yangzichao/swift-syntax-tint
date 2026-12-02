@@ -60,6 +60,14 @@ struct SourceText {
 
     private static let carriageReturnLineFeed = "\r\n".utf16Units
 
+    /// After a backslash, a line break such as `\r\n` or a character outside the Basic Multilingual Plane is one unit
+    /// to skip, not two.
+    func endOfEscape(startingAt escape: Int) -> Int {
+        let escaped = escape + 1
+        if self[escaped].isLineBreak { return startOfNextLine(after: escaped) }
+        return escaped + (self[escaped].isHighSurrogate ? UnitLength.surrogatePair : 1)
+    }
+
     func isAtStartOfLine(_ index: Int) -> Bool {
         index == start || self[index - 1].isLineBreak
     }

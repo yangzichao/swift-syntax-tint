@@ -29,7 +29,7 @@ extension CodeScanner {
             if text.hasPrefix(delimiter.close, at: position) { return position + delimiter.close.count }
             let unit = text[position]
             if unit == delimiter.escape {
-                position += UnitLength.escapeWithEscapedUnit
+                position = text.endOfEscape(startingAt: position)
                 continue
             }
             if unit.isLineBreak, !delimiter.spansLines { return position }
@@ -42,7 +42,7 @@ extension CodeScanner {
         let first = text[contentStart]
         if first == delimiter.escape {
             let limit = min(contentStart + Self.longestEscapedCharacterLength + delimiter.close.count, text.end)
-            var position = contentStart + UnitLength.escapeWithEscapedUnit
+            var position = text.endOfEscape(startingAt: contentStart)
             while position < limit, !text[position].isLineBreak {
                 if text.hasPrefix(delimiter.close, at: position) { return position + delimiter.close.count }
                 position += 1
